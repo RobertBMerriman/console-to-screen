@@ -14,18 +14,18 @@ export interface ScalingModes {
 }
 
 export interface Scaling {
-  /** Largest scale that fits the console on the screen, before any scaling modes are applied. */
+  // Largest scale that fits the console on the screen, before any scaling modes are applied.
   scaleRaw: number
-  /** Current scale factor used for rendering */
+  // Current scale factor used for rendering
   scale: number
   scaledResX: number
   scaledResY: number
-  /** Console pixels lost off each edge, before scaling. */
+  // Console pixels lost off each edge, before scaling.
   croppedX: number
   croppedY: number
-  /** Fills the screen at an integer scale with nothing cropped. */
+  // Fills the screen at an integer scale with nothing cropped.
   scalesPerfectly: boolean
-  /** Screen cannot show the console at 1x. */
+  // Screen cannot show the console at 1x.
   notWorthIt: boolean
 }
 
@@ -64,7 +64,7 @@ function greatestCommonFactor(a: number, b: number): number {
   return b ? greatestCommonFactor(b, a % b) : Math.abs(a)
 }
 
-/** Reduces a resolution to the ratio a screen would be advertised as. */
+// Reduces a resolution to the ratio a screen would be advertised as.
 export function advertisedRatio(resX: number, resY: number): Ratio {
   if (!resX || !resY) return { ratioX: 0, ratioY: 0 }
 
@@ -73,6 +73,10 @@ export function advertisedRatio(resX: number, resY: number): Ratio {
   const ratioY = Math.abs(resY) / factor
 
   return ratioX === 8 && ratioY === 5 ? { ratioX: 16, ratioY: 10 } : { ratioX, ratioY }
+}
+
+export function widthInches({ resX, resY, sizeInches }: Resolution & { sizeInches: number }) {
+  return pixelsToInches(resX, sizeInches, findDiagonal(resX, resY))
 }
 
 export function pixelsToInches(pixels: number, sizeInches: number, diagonalPixels: number) {
