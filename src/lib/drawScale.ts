@@ -1,26 +1,41 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+/** Drawing larger than the CSS `in` unit is left to the zoom control. */
 export const maxPpi = 96
 
-export function fitPpi(availableWidth: number, widestInches: number) {
-  if (availableWidth <= 0 || widestInches <= 0) return undefined
+/**
+ * Pixels per inch that fits a screen into the available width, or undefined
+ * when there is nothing to fit.
+ */
+export function fitPpi(availableWidth: number, screenInches: number) {
+  if (availableWidth <= 0 || screenInches <= 0) return undefined
 
-  return Math.min(availableWidth / widestInches, maxPpi)
+  const fitted = availableWidth / screenInches
+
+  // Dividing by the width it was drawn at lands a hair under, which would read as scaled down
+  return fitted >= maxPpi * (1 - 1e-12) ? maxPpi : fitted
 }
 
-export function useFitToWidth(widestInches: number) {
+/**
+ * Draws a screen at full size, shrinking only the ones too wide for the
+ * viewport. `scaledDown` marks a screen that no longer matches the others.
+ */
+export function useFitToWidth(screenInches: number) {
   const ref = useRef<HTMLDivElement>(null)
+  const [scaledDown, setScaledDown] = useState(false)
 
   useEffect(() => {
     const node = ref.current
     if (!node) return
 
     const apply = () => {
-      const ppi = fitPpi(node.clientWidth, widestInches)
+      const ppi = fitPpi(node.clientWidth, screenInches)
       if (ppi === undefined) return
 
       const value = `${ppi}px`
       if (node.style.getPropertyValue('--ppi') !== value) node.style.setProperty('--ppi', value)
+
+      setScaledDown(ppi < maxPpi)
     }
 
     apply()
@@ -29,7 +44,7 @@ export function useFitToWidth(widestInches: number) {
     observer.observe(node)
 
     return () => observer.disconnect()
-  }, [widestInches])
+  }, [screenInches])
 
-  return ref
+  return { ref, scaledDown }
 }
