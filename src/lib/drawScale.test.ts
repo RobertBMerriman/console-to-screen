@@ -24,6 +24,21 @@ describe('fitPpi', () => {
     expect(6 * ppi).toBe(300)
     expect(3 * ppi).toBe(150)
   })
+
+  it('leaves a screen at full size when it exactly fits', () => {
+    expect(fitPpi(2.8 * maxPpi, 2.8)).toBe(maxPpi)
+  })
+
+  it('shrinks a screen one pixel too wide', () => {
+    expect(fitPpi(2.8 * maxPpi - 1, 2.8)).toBeLessThan(maxPpi)
+  })
+
+  it('shrinks each screen by its own width, not the widest on the page', () => {
+    const available = 343
+
+    expect(fitPpi(available, 2.8)).toBe(maxPpi)
+    expect(fitPpi(available, 5.936)).toBeCloseTo(57.78, 2)
+  })
 })
 
 describe('widthInches', () => {
